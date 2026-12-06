@@ -43,6 +43,7 @@ export function App() {
           playerId={arena.playerId}
           connectionState={arena.connectionState}
           latencyMs={arena.latencyMs}
+          clockOffsetMs={arena.clockOffsetMs}
           throttleStats={arena.throttleStats}
           errorMsg={arena.errorMsg}
           onLeave={arena.leaveRoom}

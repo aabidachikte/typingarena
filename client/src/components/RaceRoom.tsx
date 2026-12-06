@@ -34,6 +34,7 @@ interface RaceRoomProps {
   playerId: string | null;
   connectionState: ConnectionState;
   latencyMs: number | null;
+  clockOffsetMs: number;
   throttleStats: ThrottleTelemetry;
   errorMsg: string | null;
   onLeave: () => void;
@@ -50,6 +51,7 @@ export function RaceRoom({
   playerId,
   connectionState,
   latencyMs,
+  clockOffsetMs,
   throttleStats,
   errorMsg,
   onLeave,
@@ -389,6 +391,9 @@ export function RaceRoom({
       <CountdownBanner
         phase={room.phase}
         countdownSeconds={room.countdownSeconds}
+        countdownTargetAt={room.countdownTargetAt}
+        startedAt={room.startedAt}
+        clockOffsetMs={clockOffsetMs}
       />
 
       {/* Live Race Track */}
@@ -411,6 +416,7 @@ export function RaceRoom({
       <TypingPassage
         passage={room.passage}
         phase={room.phase}
+        countdownSeconds={room.countdownSeconds}
         role={localRole}
         players={room.players}
         localPlayerId={playerId}

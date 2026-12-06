@@ -34,6 +34,7 @@ export function useArenaSocket() {
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
   const [throttleStats, setThrottleStats] = useState<ThrottleTelemetry>({
     keystrokesBuffered: 0,
     framesSent: 0,
@@ -78,12 +79,16 @@ export function useArenaSocket() {
 
       switch (msg.type) {
         case 'pong': {
-          setLatencyMs(Math.max(1, Date.now() - msg.clientTime));
+          const now = Date.now();
+          const rtt = Math.max(1, now - msg.clientTime);
+          setLatencyMs(rtt);
+          setClockOffsetMs(msg.serverTime - (msg.clientTime + rtt / 2));
           break;
         }
         case 'welcome': {
           setPlayerId(msg.playerId);
           setRoom(msg.room);
+          setClockOffsetMs(msg.room.serverTime - Date.now());
           setErrorMsg(null);
           setThrottleStats({ keystrokesBuffered: 0, framesSent: 0 });
           break;
@@ -290,6 +295,7 @@ export function useArenaSocket() {
     room,
     errorMsg,
     latencyMs,
+    clockOffsetMs,
     throttleStats,
     clearError: () => setErrorMsg(null),
     reconnect: connect,

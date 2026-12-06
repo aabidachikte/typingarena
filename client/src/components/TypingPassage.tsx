@@ -6,6 +6,7 @@ import type { TypingStats } from '../hooks/useTypingEngine';
 interface TypingPassageProps {
   passage: Passage;
   phase: RoomPhase;
+  countdownSeconds: number | null;
   role: PlayerRole;
   players: PlayerState[];
   localPlayerId: string | null;
@@ -20,6 +21,7 @@ interface TypingPassageProps {
 export function TypingPassage({
   passage,
   phase,
+  countdownSeconds,
   role,
   players,
   localPlayerId,
@@ -260,6 +262,56 @@ export function TypingPassage({
           gap: 16,
         }}
       >
+        {phase === 'countdown' && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(7, 9, 14, 0.45)',
+              backdropFilter: 'blur(1.5px)',
+              display: 'grid',
+              placeItems: 'center',
+              zIndex: 10,
+              pointerEvents: 'none',
+            }}
+          >
+            <div
+              key={countdownSeconds ?? 3}
+              className="countdown-pop"
+              style={{
+                padding: '14px 28px',
+                borderRadius: 16,
+                background: 'rgba(15, 19, 29, 0.92)',
+                border: '1px solid rgba(0, 245, 212, 0.45)',
+                boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+              }}
+            >
+              <span
+                className="mono"
+                style={{
+                  fontSize: '2.2rem',
+                  fontWeight: 700,
+                  color: '#00f5d4',
+                  lineHeight: 1,
+                }}
+              >
+                {countdownSeconds && countdownSeconds > 0 ? countdownSeconds : 1}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.88rem',
+                  color: 'var(--text-primary)',
+                  fontWeight: 600,
+                }}
+              >
+                Starting soon — input locked until GO!
+              </span>
+            </div>
+          </div>
+        )}
         {passage.mode === 'code' && (
           <div
             aria-hidden="true"

@@ -116,9 +116,24 @@ test('full multiplayer WebSocket race lifecycle with spectator and ghost progres
       'spectator'
     );
 
-    // Ready up both racers -> triggers countdown & race_started
+    // Ready up both racers -> triggers synced 3-2-1 countdown & race_started
     c1.send({ type: 'set_ready', ready: true });
     c2.send({ type: 'set_ready', ready: true });
+
+    const tick3 = await c1.nextMessage((m) => m.type === 'countdown_tick');
+    const tick2 = await c1.nextMessage((m) => m.type === 'countdown_tick');
+    const tick1 = await c1.nextMessage((m) => m.type === 'countdown_tick');
+    assert.equal(tick3.type, 'countdown_tick');
+    assert.equal(tick2.type, 'countdown_tick');
+    assert.equal(tick1.type, 'countdown_tick');
+    assert.deepEqual(
+      [tick3.remaining, tick2.remaining, tick1.remaining],
+      [3, 2, 1]
+    );
+
+    const specTick3 = await spec.nextMessage((m) => m.type === 'countdown_tick');
+    assert.equal(specTick3.type, 'countdown_tick');
+    assert.equal(specTick3.targetAt, tick3.targetAt);
 
     const startedMsg = await spec.nextMessage((m) => m.type === 'race_started');
     assert.equal(startedMsg.type, 'race_started');
